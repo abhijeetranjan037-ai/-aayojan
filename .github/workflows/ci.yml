@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  backend-ci:
+    name: Backend Build, Test & Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore Aayojan.sln
+
+      - name: Build solution (Release)
+        run: dotnet build Aayojan.sln --configuration Release --no-restore
+
+      - name: Run unit tests with coverage
+        run: >
+          dotnet test Aayojan.sln
+          --configuration Release
+          --no-build
+          --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults
+          --logger "trx;LogFileName=test-results.trx"
+
+      - name: Publish API artifact
+        run: >
+          dotnet publish src/EventManagement.API/EventManagement.API.csproj
+          --configuration Release
+          --no-build
+          --output ./publish/api
+
+      - name: Upload test & coverage results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage-and-tests
+          path: ./TestResults
+
+      - name: Upload API publish artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-release-artifact
+          path: ./publish/api
+
+  frontend-ci:
+    name: Frontend TypeCheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Upload frontend dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist-artifact
+          path: frontend/dist

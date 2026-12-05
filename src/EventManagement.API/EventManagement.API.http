@@ -1,0 +1,94 @@
+@Host = http://localhost:5242
+@AccessToken = PASTE_ACCESS_TOKEN_HERE
+
+### Health Check (AllowAnonymous)
+GET {{Host}}/health
+Accept: application/json
+
+### Register a new Participant
+POST {{Host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Ananya Iyer",
+  "email": "ananya@xyzevents.com",
+  "password": "Password@123!",
+  "phoneNumber": "+919876543210",
+  "department": "Product",
+  "jobTitle": "Associate PM"
+}
+
+### Login (Seeded Super Admin / Organiser / Participant)
+POST {{Host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "organiser@xyzevents.com",
+  "password": "Organiser@123!"
+}
+
+### Get Current User Profile
+GET {{Host}}/api/auth/me
+Authorization: Bearer {{AccessToken}}
+
+### List Categories
+GET {{Host}}/api/categories
+Authorization: Bearer {{AccessToken}}
+
+### Browse Events (Filtered & Paginated)
+GET {{Host}}/api/events?page=1&pageSize=10&sortBy=startDate
+Authorization: Bearer {{AccessToken}}
+
+### Create Draft Event (Organiser/Admin)
+POST {{Host}}/api/events
+Authorization: Bearer {{AccessToken}}
+Content-Type: application/json
+
+{
+  "title": "Azure Kubernetes Bootcamp",
+  "description": "Hands-on AKS deployment workshop",
+  "location": "Microsoft Teams Live",
+  "isVirtual": true,
+  "startDateUtc": "2027-01-15T09:00:00Z",
+  "endDateUtc": "2027-01-15T13:00:00Z",
+  "capacity": 2,
+  "categoryId": 2
+}
+
+### Publish Event
+POST {{Host}}/api/events/4/publish
+Authorization: Bearer {{AccessToken}}
+
+### Book Event
+POST {{Host}}/api/bookings
+Authorization: Bearer {{AccessToken}}
+Content-Type: application/json
+
+{
+  "eventId": 1
+}
+
+### My Booking History
+GET {{Host}}/api/bookings/my
+Authorization: Bearer {{AccessToken}}
+
+### Cancel Booking (Triggers Auto-Waitlist Promotion if Confirmed)
+POST {{Host}}/api/bookings/1/cancel
+Authorization: Bearer {{AccessToken}}
+Content-Type: application/json
+
+{
+  "reason": "Unable to attend"
+}
+
+### Organiser Dashboard & Attendance Report
+GET {{Host}}/api/reports/organiser/dashboard
+Authorization: Bearer {{AccessToken}}
+
+### Attendance Report
+GET {{Host}}/api/reports/attendance
+Authorization: Bearer {{AccessToken}}
+
+### My Notifications
+GET {{Host}}/api/notifications/my
+Authorization: Bearer {{AccessToken}}
